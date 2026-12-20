@@ -21,7 +21,6 @@ concurrency:
 
 jobs:
   reconcile:
-    cache-mode: none
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
