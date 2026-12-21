@@ -315,14 +315,10 @@ async function readAnalyticsSnapshots(
     return [];
   }
   const snapshots: CreatorAnalyticsSnapshot[] = [];
-  const texts = await mapWithConcurrency(
-    files,
-    WAREHOUSE_READ_CONCURRENCY,
-    async (file) => {
-      const text = await readText(join(dir, file), diagnostics);
-      return { file, text };
-    },
-  );
+  const texts = await mapWithConcurrency(files, WAREHOUSE_READ_CONCURRENCY, async (file) => {
+    const text = await readText(join(dir, file), diagnostics);
+    return { file, text };
+  });
 
   for (const { file, text } of texts) {
     if (!text) continue;
@@ -357,10 +353,8 @@ async function readRunLogs(
     return [];
   }
   const runLogs: RunLogArtifact[] = [];
-  const artifacts = await mapWithConcurrency(
-    files,
-    WAREHOUSE_READ_CONCURRENCY,
-    (file) => readJson<RunLogArtifact>(join(dir, file), diagnostics),
+  const artifacts = await mapWithConcurrency(files, WAREHOUSE_READ_CONCURRENCY, (file) =>
+    readJson<RunLogArtifact>(join(dir, file), diagnostics),
   );
   for (const artifact of artifacts) {
     if (artifact?.schemaVersion === 1) runLogs.push(artifact);
