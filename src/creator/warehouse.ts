@@ -281,6 +281,25 @@ function optionalNumeric(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+const WAREHOUSE_READ_CONCURRENCY = 16;
+
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const current = nextIndex++;
+      results[current] = await fn(items[current] as T);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 async function readAnalyticsSnapshots(
   dir: string | undefined,
   diagnostics: string[],
@@ -296,8 +315,12 @@ async function readAnalyticsSnapshots(
     return [];
   }
   const snapshots: CreatorAnalyticsSnapshot[] = [];
-  for (const file of files) {
+  const texts = await mapWithConcurrency(files, WAREHOUSE_READ_CONCURRENCY, async (file) => {
     const text = await readText(join(dir, file), diagnostics);
+    return { file, text };
+  });
+
+  for (const { file, text } of texts) {
     if (!text) continue;
     try {
       if (file.endsWith(".jsonl")) {
@@ -330,8 +353,10 @@ async function readRunLogs(
     return [];
   }
   const runLogs: RunLogArtifact[] = [];
-  for (const file of files) {
-    const artifact = await readJson<RunLogArtifact>(join(dir, file), diagnostics);
+  const artifacts = await mapWithConcurrency(files, WAREHOUSE_READ_CONCURRENCY, (file) =>
+    readJson<RunLogArtifact>(join(dir, file), diagnostics),
+  );
+  for (const artifact of artifacts) {
     if (artifact?.schemaVersion === 1) runLogs.push(artifact);
   }
   return runLogs;
