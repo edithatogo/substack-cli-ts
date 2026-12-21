@@ -310,7 +310,7 @@ export async function captureAnalyticsDiagnostics(
     return await page.evaluate(() => {
       const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
 
-      const statSelectors = [
+      const specificStatSelectors = [
         '[class*="stat"]',
         '[class*="Stat"]',
         '[class*="metric"]',
@@ -322,25 +322,30 @@ export async function captureAnalyticsDiagnostics(
         '[class*="subscriberCount"]',
         '[class*="subscriber-count"]',
         '[class*="email-count"]',
-        "strong, .number, [class*='value']",
       ];
+      const fallbackStatSelectors = ["strong", ".number", "[class*='value']"];
 
       const stats: Array<{ label: string; value: string | null }> = [];
+      const seen = new Set<Element>();
+      const orderedEls = [
+        ...document.querySelectorAll(specificStatSelectors.join(",")),
+        ...document.querySelectorAll(fallbackStatSelectors.join(",")),
+      ];
 
-      for (const sel of statSelectors) {
-        for (const el of document.querySelectorAll(sel)) {
-          const text = clean(el.textContent);
-          if (text && /\d/.test(text) && text.length < 60) {
-            const label = clean(
-              el.getAttribute("aria-label") ??
-                el
-                  .closest("[class*='stat'], [class*='Stat'], [class*='metric'], [class*='Metric']")
-                  ?.getAttribute("aria-label") ??
-                "",
-            );
-            if (!stats.some((s) => s.value === text)) {
-              stats.push({ label, value: text });
-            }
+      for (const el of orderedEls) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        const text = clean(el.textContent);
+        if (text && /\d/.test(text) && text.length < 60) {
+          const label = clean(
+            el.getAttribute("aria-label") ??
+              el
+                .closest("[class*='stat'], [class*='Stat'], [class*='metric'], [class*='Metric']")
+                ?.getAttribute("aria-label") ??
+              "",
+          );
+          if (!stats.some((s) => s.value === text)) {
+            stats.push({ label, value: text });
           }
         }
       }
