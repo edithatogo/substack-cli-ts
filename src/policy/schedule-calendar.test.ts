@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
   evaluatePublicationSchedulePolicy,
+  isValidTimeZone,
   parsePublicationCatalogue,
   parseScheduleLimits,
   resolveScheduledInstant,
-  isValidTimeZone,
 } from "./schedule-calendar.js";
 
 describe("publication schedule calendar policy", () => {
