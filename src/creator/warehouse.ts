@@ -113,13 +113,14 @@ export async function writeWarehouseExport(
     files.push(file);
   }
   if (format === "csv" || format === "both") {
-    await Promise.all(
+    const csvFiles = await Promise.all(
       Object.entries(warehouse.tables).map(async ([name, rows]) => {
         const file = join(outDir, `${name}.csv`);
         await writeFile(file, renderCsv(rows), "utf8");
-        files.push(file);
+        return file;
       }),
     );
+    files.push(...csvFiles);
   }
   return { outputDir: outDir, files };
 }
