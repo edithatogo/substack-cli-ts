@@ -131,7 +131,7 @@ export async function fetchPostAnalytics(
           throw { isFailure: true, failure };
         }
         throw new Error("not-found");
-      })
+      }),
     );
   } catch (err) {
     if (err instanceof AggregateError) {
@@ -187,7 +187,7 @@ export async function fetchSubscriberGrowth(
         }
 
         throw new Error("not-found");
-      })
+      }),
     );
   } catch (err) {
     if (err instanceof AggregateError) {
@@ -238,7 +238,7 @@ export async function fetchEmailPerformance(
           throw { isFailure: true, failure };
         }
         throw new Error("not-found");
-      })
+      }),
     );
   } catch (err) {
     if (err instanceof AggregateError) {
@@ -287,7 +287,7 @@ export async function fetchRevenueAnalytics(
           throw { isFailure: true, failure };
         }
         throw new Error("not-found");
-      })
+      }),
     );
   } catch (err) {
     if (err instanceof AggregateError) {
