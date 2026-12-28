@@ -61,6 +61,7 @@ Canonical status is evidence-gated by [programme-state.json](./programme-state.j
 - [x] **T09-02 Security and supply-chain engineering** ([#408](https://github.com/edithatogo/substack-cli-ts/issues/408)) ([evidence](./archive/T09-02/index.md))
 - [x] **T09-03 Reproducible release, trusted publishing and rollback** ([#413](https://github.com/edithatogo/substack-cli-ts/issues/413)) ([evidence](./archive/T09-03/index.md))
 - [x] **T09-04 Rulesets, Renovate, templates and solo-maintainer governance** ([#418](https://github.com/edithatogo/substack-cli-ts/issues/418)) ([evidence](./archive/T09-04/index.md))
+- [~] **GOV-REPOSITORY-STANDARDS-007 maintenance** Validate a manual, owner-only branch proposal and preserve the read-only conflict observer. Require workflow lint, contract tests and a hosted preview before closeout.
 
 ## P10 Documentation, registry publication and launch
 - [x] **T10-01 Generated documentation, context, architecture and website** ([#424](https://github.com/edithatogo/substack-cli-ts/issues/424)) ([evidence](./archive/T10-01/index.md))
